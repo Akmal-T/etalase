@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LayarError, LayarMemuat } from '@/components/LayarStatus';
@@ -8,6 +15,7 @@ import { ambilDetailProduk } from '@/lib/api';
 
 export default function DetailProduk() {
   const { id } = useLocalSearchParams();
+  const { width } = useWindowDimensions();
   const [produk, setProduk] = useState(null);
   const [memuat, setMemuat] = useState(true);
   const [pesanError, setPesanError] = useState('');
@@ -37,14 +45,29 @@ export default function DetailProduk() {
     return <LayarError pesan={pesanError} onCobaLagi={muatDetail} />;
   }
 
+  const daftarGambar =
+    produk.images && produk.images.length > 0
+      ? produk.images
+      : [produk.thumbnail];
+
   return (
     <ScrollView style={styles.layar} contentContainerStyle={styles.isi}>
       <View style={styles.wadahGambar}>
-        <Image
-          source={{ uri: produk.thumbnail }}
-          style={styles.gambar}
-          resizeMode="contain"
-        />
+        <ScrollView
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+        >
+          {daftarGambar.map((uri, indeks) => (
+            <View key={indeks} style={[styles.slideGambar, { width }]}>
+              <Image
+                source={{ uri }}
+                style={styles.gambar}
+                resizeMode="contain"
+              />
+            </View>
+          ))}
+        </ScrollView>
       </View>
 
       <View style={styles.panel}>
@@ -102,6 +125,8 @@ const styles = StyleSheet.create({
     backgroundColor: WARNA.latarGambar,
     paddingTop: 24,
     paddingBottom: 48,
+  },
+  slideGambar: {
     alignItems: 'center',
   },
   gambar: {
