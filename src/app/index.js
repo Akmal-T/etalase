@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   FlatList,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -15,6 +16,13 @@ import { DAFTAR_PRODUK } from '@/data/produk';
 export default function Beranda() {
   const [favorit, setFavorit] = useState([]);
   const [kataKunci, setKataKunci] = useState('');
+  const [kategoriAktif, setKategoriAktif] = useState('semua');
+  const [urutTermurah, setUrutTermurah] = useState(false);
+
+  const daftarKategori = [
+    'semua',
+    ...new Set(DAFTAR_PRODUK.map((produk) => produk.category)),
+  ];
 
   function ubahFavorit(id) {
     if (favorit.includes(id)) {
@@ -24,9 +32,15 @@ export default function Beranda() {
     }
   }
 
-  const produkTampil = DAFTAR_PRODUK.filter((produk) =>
-    produk.title.toLowerCase().includes(kataKunci.toLowerCase())
+  const produkTersaring = DAFTAR_PRODUK.filter(
+    (produk) =>
+      (kategoriAktif === 'semua' || produk.category === kategoriAktif) &&
+      produk.title.toLowerCase().includes(kataKunci.toLowerCase())
   );
+
+  const produkTampil = urutTermurah
+    ? [...produkTersaring].sort((a, b) => a.price - b.price)
+    : produkTersaring;
 
   return (
     <View style={styles.layar}>
@@ -50,7 +64,45 @@ export default function Beranda() {
           )}
         </View>
 
-        <Text style={styles.jumlah}>{produkTampil.length} produk ditemukan</Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.daftarKategori}
+        >
+          {daftarKategori.map((kategori) => {
+            const aktif = kategori === kategoriAktif;
+            return (
+              <Pressable
+                key={kategori}
+                style={[styles.tombolKategori, aktif && styles.tombolAktif]}
+                onPress={() => setKategoriAktif(kategori)}
+              >
+                <Text style={[styles.teksKategori, aktif && styles.teksAktif]}>
+                  {kategori.split('-').join(' ')}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        <View style={styles.barisJumlah}>
+          <Text style={styles.jumlah}>
+            {produkTampil.length} produk ditemukan
+          </Text>
+          <Pressable
+            style={[styles.tombolUrut, urutTermurah && styles.tombolAktif]}
+            onPress={() => setUrutTermurah(!urutTermurah)}
+          >
+            <Ionicons
+              name="swap-vertical"
+              size={14}
+              color={urutTermurah ? '#FFFFFF' : WARNA.teks}
+            />
+            <Text style={[styles.teksUrut, urutTermurah && styles.teksAktif]}>
+              Termurah
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       <FlatList
@@ -115,11 +167,57 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: WARNA.teks,
   },
+  daftarKategori: {
+    gap: 8,
+    paddingTop: 12,
+  },
+  tombolKategori: {
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: WARNA.garis,
+    backgroundColor: WARNA.kartu,
+  },
+  tombolAktif: {
+    backgroundColor: WARNA.utama,
+    borderColor: WARNA.utama,
+  },
+  teksKategori: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: WARNA.teks,
+    textTransform: 'capitalize',
+  },
+  teksAktif: {
+    color: '#FFFFFF',
+  },
+  barisJumlah: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 12,
+    marginBottom: 12,
+  },
   jumlah: {
     fontSize: 13,
     color: WARNA.teksRedup,
-    marginTop: 12,
-    marginBottom: 12,
+  },
+  tombolUrut: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: WARNA.garis,
+    backgroundColor: WARNA.kartu,
+  },
+  teksUrut: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: WARNA.teks,
   },
   isiDaftar: {
     paddingHorizontal: 16,
